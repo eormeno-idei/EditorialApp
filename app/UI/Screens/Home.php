@@ -1,0 +1,235 @@
+<?php
+// @usim: feature="core", type="screen"
+namespace App\UI\Screens;
+
+use Idei\Usim\Components\Button;
+use Idei\Usim\Components\Container;
+use Idei\Usim\Components\Label;
+use Idei\Usim\Enums\Align;
+use Idei\Usim\Enums\TextSize;
+use Idei\Usim\Enums\Visibility;
+use Idei\Usim\Screen;
+use Idei\Usim\Support\UsimConfig;
+use Idei\Usim\UI;
+use Idei\Usim\ValueObjects\Size;
+use Idei\Usim\ValueObjects\Spacing;
+
+class Home extends Screen
+{
+    public static Visibility $visibility = Visibility::PUBLIC;
+
+    /** @var array<int, string> */
+    private const TOPICS = ['users', 'cruds', 'platform'];
+
+    protected string $state_topic = 'users';
+
+    protected Button $btn_topic_users;
+
+    protected Button $btn_topic_cruds;
+
+    protected Button $btn_topic_platform;
+
+    protected Label $landing_page_welcome;
+
+    protected function buildBaseUI(Container $container, ...$params): void
+    {
+        $config = app(UsimConfig::class);
+        $activeTopic = $this->normalizeTopic($this->state_topic);
+
+        $container
+            ->flexColumn()
+            ->gap(Spacing::lg())
+            ->padding(Spacing::md())
+            ->width(Size::full())
+            ->plain();
+
+        // 1. Hero section (clean, no auth buttons — auth lives in the top bar)
+        $hero = UI::container('landing_hero')
+            ->flexColumn()
+            ->alignItems('flex-start')
+            ->gap(Spacing::md())
+            ->padding(Spacing::lg())
+            ->width(Size::full())
+            ->elevated();
+
+        $hero->add(
+            UI::newLabel('landing_badge')
+                ->text(t('landing.badge'))
+                ->icon('sparkles', Align::LEFT)
+                ->pill()
+                ->info()
+                ->size(TextSize::MEDIUM)
+        );
+
+        $hero->add(
+            UI::newLabel('landing_title')
+                ->text('# '.$config->appName)
+                ->markdown()
+                ->size(TextSize::XL)
+                ->bold()
+        );
+
+        $hero->add(
+            UI::newLabel('landing_lead')
+                ->text(t('landing.lead'))
+                ->markdown()
+                ->size(TextSize::LARGE)
+        );
+
+        $container->add($hero);
+
+        // 2. Core capabilities summary (3 responsive cards)
+        $highlights = UI::container('landing_highlights')
+            ->grid('repeat(auto-fit, minmax(260px, 1fr))')
+            ->gap(Spacing::md())
+            ->width(Size::full())
+            ->plain();
+
+        $highlights->add($this->buildHighlightCard(
+            id: 'card_users',
+            icon: 'users',
+            title: t('landing.highlights.users_title'),
+            description: t('landing.highlights.users_text'),
+        ));
+
+        $highlights->add($this->buildHighlightCard(
+            id: 'card_cruds',
+            icon: 'database',
+            title: t('landing.highlights.cruds_title'),
+            description: t('landing.highlights.cruds_text'),
+        ));
+
+        $highlights->add($this->buildHighlightCard(
+            id: 'card_platform',
+            icon: 'shield-check',
+            title: t('landing.highlights.platform_title'),
+            description: t('landing.highlights.platform_text'),
+        ));
+
+        $container->add($highlights);
+
+        // 3. Interactive Developer Playbook (server-driven topic switcher)
+        $playbook = UI::container('landing_playbook')
+            ->flexColumn()
+            ->gap(Spacing::md())
+            ->padding(Spacing::lg())
+            ->width(Size::full())
+            ->card();
+
+        $playbook->add(
+            UI::newLabel('landing_guide_title')
+                ->text(t('landing.guide.title'))
+                ->icon('bolt', Align::LEFT)
+                ->size(TextSize::XL)
+                ->bold()
+        );
+
+        $playbook->add(
+            UI::newLabel('landing_guide_subtitle')
+                ->text(t('landing.guide.subtitle'))
+                ->markdown()
+                ->size(TextSize::LARGE)
+        );
+
+        $topicTabs = UI::container('landing_topic_tabs')
+            ->flexRow()
+            ->flexWrap('wrap')
+            ->gap(Spacing::sm())
+            ->plain();
+
+        $this->btn_topic_users = UI::button('btn_topic_users')
+            ->label(t('landing.tabs.users'))
+            ->icon('users', Align::LEFT)
+            ->size(TextSize::MEDIUM)
+            ->style($activeTopic === 'users' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'users')
+            ->action('select_topic', ['topic' => 'users']);
+
+        $this->btn_topic_cruds = UI::button('btn_topic_cruds')
+            ->label(t('landing.tabs.cruds'))
+            ->icon('database', Align::LEFT)
+            ->size(TextSize::MEDIUM)
+            ->style($activeTopic === 'cruds' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'cruds')
+            ->action('select_topic', ['topic' => 'cruds']);
+
+        $this->btn_topic_platform = UI::button('btn_topic_platform')
+            ->label(t('landing.tabs.platform'))
+            ->icon('shield-check', Align::LEFT)
+            ->size(TextSize::MEDIUM)
+            ->style($activeTopic === 'platform' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'platform')
+            ->action('select_topic', ['topic' => 'platform']);
+
+        $topicTabs->add($this->btn_topic_users);
+        $topicTabs->add($this->btn_topic_cruds);
+        $topicTabs->add($this->btn_topic_platform);
+        $playbook->add($topicTabs);
+
+        $this->landing_page_welcome = UI::label('landing_page_welcome')
+            ->html('landing', [
+                'topic' => $activeTopic,
+                'title' => $config->appName,
+            ])
+            ->width(Size::full());
+
+        $playbook->add($this->landing_page_welcome);
+        $container->add($playbook);
+    }
+
+    public function onSelectTopic(string $topic = 'users'): void
+    {
+        $activeTopic = $this->normalizeTopic($topic);
+        $this->state_topic = $activeTopic;
+
+        $this->btn_topic_users
+            ->style($activeTopic === 'users' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'users');
+
+        $this->btn_topic_cruds
+            ->style($activeTopic === 'cruds' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'cruds');
+
+        $this->btn_topic_platform
+            ->style($activeTopic === 'platform' ? 'primary' : 'secondary')
+            ->active($activeTopic === 'platform');
+
+        $config = app(UsimConfig::class);
+        $this->landing_page_welcome->html('landing', [
+            'topic' => $activeTopic,
+            'title' => $config->appName,
+        ]);
+    }
+
+    private function buildHighlightCard(string $id, string $icon, string $title, string $description): Container
+    {
+        $card = UI::container($id)
+            ->flexColumn()
+            ->alignItems('flex-start')
+            ->gap(Spacing::sm())
+            ->padding(Spacing::lg())
+            ->card();
+
+        $card->add(
+            UI::newLabel($id.'_title')
+                ->text($title)
+                ->icon($icon, Align::LEFT)
+                ->size(TextSize::LARGE)
+                ->bold()
+        );
+
+        $card->add(
+            UI::newLabel($id.'_desc')
+                ->text($description)
+                ->markdown()
+                ->size(TextSize::MEDIUM)
+        );
+
+        return $card;
+    }
+
+    private function normalizeTopic(string $topic): string
+    {
+        return in_array($topic, self::TOPICS, true) ? $topic : 'users';
+    }
+}

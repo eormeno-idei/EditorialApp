@@ -1,0 +1,16 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Disabled by usim:install to allow USIM catch-all route.
+// Route::view('/', 'welcome');
+
+
+
+// Dynamic UI Screen Catcher (Catch-All)
+// Allows URLs like /admin/dashboard to resolve to Admin\UsersManager screen class
+// Now also handles the root path '/' defaulting to 'home'
+// Must be the LAST route definition to not intercept other specific routes
+Route::get('/{screen?}', \Idei\Usim\Http\Controllers\UsimAppController::class)
+    ->where('screen', '^(?!api|docs|terms|vendor|storage|css|js|images|telescope|_debugbar).*$')
+    ->name('ui.catchall');

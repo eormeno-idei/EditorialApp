@@ -1,0 +1,83 @@
+# USIM Customizable CRUD Stub: Declarative CardGrid Drill-Down Layout (.layout.yaml)
+#
+# Placeholders: wrapper_name, service_fqcn, detail_fields_yaml, detail_actions_yaml,
+# top_bar_actions_yaml, grid_image_aspect_yaml
+
+name: article_gallery_wrapper
+appearance: plain
+width: full
+padding: l
+i18n: auto
+
+grid:
+  cols: [1fr]
+  gap: m
+  default_span: 1
+
+  children:
+    - grd_items:
+        service: App\Services\Editorial\PublishedArticleService
+        searchable: true
+        debounce: 250
+        pagination_mode: load_more
+        min_card_width: 260
+        gap: 16px
+        image_aspect_ratio: "16/9"
+        on_card_click: item_selected
+
+    - cnt_detail_form:
+        appearance: card
+        max_width: 920
+        center_horizontal: true
+        padding: l
+        visible: false
+        grid:
+          cols: [1fr, 1fr]
+          gap: m
+          default_span: 2
+          children:
+            - img_cover: { span: 2, storage: uploads/images, width: 256px, height: 144px, rounded: 8, border: true, object_fit: cover, alt: .fields.cover.label }
+            - input_title: { span: 1, type: text, required: false, width: full, readonly: true }
+            - sel_status: { span: 1, searchable: true, required: false, width: full, disabled: true }
+            - input_published_at: { span: 1, type: date, required: false, width: full, readonly: true }
+            - chk_featured: { span: 1, align: center, disabled: true }
+            - rte_content: { span: 2, toolbar: standard, required: false, width: full, readonly: true }
+
+slots:
+  top_bar:
+    open: true
+    fallback: inline_top
+    appearance: plain
+    padding: s
+    grid:
+      cols: [1fr, auto]
+      gap: m
+      align: center
+      children:
+        - cnt_top_bar_left:
+            appearance: plain
+            padding: none
+            grid:
+              cols: [auto, auto]
+              gap: s
+              align: center
+              justify: start
+              children:
+                - btn_back: { icon: chevron-left, style: secondary, size: small, action: back_to_list, visible: false }
+                - lbl_detail_heading: { font_weight: bold, size: large }
+        - cnt_top_bar_actions:
+            appearance: plain
+            padding: none
+            grid:
+              cols: [auto]
+              gap: s
+              align: center
+              justify: end
+              children:
+                - btn_refresh: { icon: refresh, style: secondary, size: small, action: refresh }
+
+refresh:
+  action: refresh
+  on_focus: true
+  topics:
+    - editorial.published_article

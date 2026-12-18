@@ -1,0 +1,101 @@
+# USIM Customizable CRUD Stub: Declarative Table Drill-Down Layout (.layout.yaml)
+#
+# Placeholders: wrapper_name, service_fqcn, detail_fields_yaml, detail_actions_yaml,
+# top_bar_actions_yaml
+
+name: article_table_wrapper
+appearance: plain
+width: full
+padding: l
+i18n: auto
+
+grid:
+  cols: [1fr]
+  gap: m
+  default_span: 1
+
+  children:
+    - cnt_table_toolbar:
+        appearance: plain
+        padding: none
+        grid:
+          cols: [1fr]
+          gap: s
+          children:
+            - input_table_search:
+                type: text
+                width: full
+                on_change: table_search
+
+    - tbl_items:
+        service: App\Services\Editorial\ArticleService
+        pagination: 10
+        on_row_click: item_selected
+
+    - cnt_detail_form:
+        appearance: card
+        max_width: 920
+        center_horizontal: true
+        padding: l
+        visible: false
+        grid:
+          cols: [1fr, 1fr]
+          gap: m
+          default_span: 2
+          children:
+            - upl_cover: { span: 2, label: .fields.cover.label, storage: uploads/images, remove_action: clear_media, aspect: "16:9", allowed_types: ['image/*'], max_files: 1, multiple: false, max_size: 5, size: 3 }
+            - input_title: { span: 1, type: text, required: true, width: full }
+            - sel_status: { span: 1, searchable: true, required: true, width: full }
+            - input_published_at: { span: 1, type: date, required: false, width: full }
+            - chk_featured: { span: 1, align: center }
+            - rte_content: { span: 2, toolbar: standard, required: true, width: full }
+            - cnt_form_actions:
+                span: 2
+                grid:
+                  cols: [auto, auto]
+                  gap: s
+                  justify: end
+                  children:
+                    - btn_cancel: { style: secondary, action: cancel_detail }
+                    - btn_save:   { style: primary, action: save_detail }
+
+slots:
+  top_bar:
+    open: true
+    fallback: inline_top
+    appearance: plain
+    padding: s
+    grid:
+      cols: [1fr, auto]
+      gap: m
+      align: center
+      children:
+        - cnt_top_bar_left:
+            appearance: plain
+            padding: none
+            grid:
+              cols: [auto, auto]
+              gap: s
+              align: center
+              justify: start
+              children:
+                - btn_back: { icon: chevron-left, style: secondary, size: small, action: back_to_list, visible: false }
+                - lbl_detail_heading: { font_weight: bold, size: large }
+        - cnt_top_bar_actions:
+            appearance: plain
+            padding: none
+            grid:
+              cols: [auto, auto, auto]
+              gap: s
+              align: center
+              justify: end
+              children:
+                - btn_refresh: { icon: refresh, style: secondary, size: small, action: refresh }
+                - btn_new: { style: primary, size: small, action: start_create }
+                - btn_delete: { style: danger, size: small, action: request_delete, visible: false }
+
+refresh:
+  action: refresh
+  on_focus: true
+  topics:
+    - editorial.article
